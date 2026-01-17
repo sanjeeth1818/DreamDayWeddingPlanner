@@ -1,0 +1,139 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.PlannerDashboardViewModel
+@{
+    ViewData["Title"] = "Planner Dashboard";
+    Layout = "_PlannerLayout";
+}
+
+<div class="container-fluid">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="mb-4">Welcome to Your Planner Dashboard</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Managed Weddings</h5>
+                    <div>
+                        <a href="/Planner/Profile" class="btn btn-outline-secondary me-2"><i class="fas fa-user-edit"></i> Profile</a>
+                        <a href="/Planner/VendorView" class="btn btn-outline-info me-2"><i class="fas fa-store"></i> Vendor View</a>
+                        <a href="/Planner/CreateWedding" class="btn btn-primary">Create Wedding</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <input type="text" id="weddingSearch" class="form-control" placeholder="Filter by couple name...">
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="weddingsTable">
+                            <thead>
+                                <tr>
+                                    <th>Couple</th>
+                                    <th>Date</th>
+                                    <th>Venue</th>
+                                    <th>Guests</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var wedding in Model.Weddings)
+                                {
+                                    <tr>
+                                        <td>@wedding.CoupleName</td>
+                                        <td>@wedding.Date.ToString("MMM dd, yyyy")</td>
+                                        <td>@wedding.Venue</td>
+                                        <td>@(wedding.GuestLists?.Sum(g => g.NumberOfGuests) ?? 0) (@(wedding.GuestLists?.Count(g => g.IsConfirmed) ?? 0) confirmed)</td>
+                                        <td>
+                                            <a href="/Planner/ManageWedding/@wedding.Id" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="/Planner/DeleteWedding/@wedding.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this wedding?');">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Popular Venues</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var venue in Model.PopularVenues)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @venue.Venue
+                                <span class="badge bg-primary rounded-pill">@venue.Count</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Upcoming Weddings</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.UpcomingWeddings != null && Model.UpcomingWeddings.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var up in Model.UpcomingWeddings)
+                            {
+                                var daysToGo = (up.Date.Date - DateTime.Today).Days;
+                                <li class="list-group-item d-flex flex-column align-items-start">
+                                    <div class="fw-bold">@up.CoupleName</div>
+                                    <div class="small text-muted">@up.Date.ToString("MMM dd, yyyy") &bull; @up.Venue</div>
+                                    <div class="badge bg-info mt-1">@daysToGo day@(daysToGo == 1 ? "" : "s") to go</div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="text-muted">No upcoming weddings.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .progress {
+        background-color: #f0f0f0;
+        border-radius: 10px;
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid rgba(0,0,0,.125);
+    }
+    
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+</style> 

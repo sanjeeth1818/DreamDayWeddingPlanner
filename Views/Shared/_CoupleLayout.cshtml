@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Dream Day Wedding Planner</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #339cff;
+            --accent-color: #e3f0ff;
+            --text-color: #333;
+            --light-bg: #f8fbff;
+            --dark-bg: #d0e7ff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .couple-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding-top: 60px;
+        }
+
+        .couple-header {
+            position: fixed;
+            top: 0;
+            left: 250px;
+            right: 0;
+            height: 60px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .couple-content {
+            margin-left: 250px;
+            padding: 80px 20px 20px;
+            min-height: 100vh;
+            background: var(--accent-color);
+        }
+
+        .nav-link {
+            color: var(--text-color);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--dark-bg);
+            color: var(--primary-color);
+        }
+
+        .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .card {
+            background: #fff;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .btn-outline-danger {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-outline-danger:hover {
+            background: var(--primary-color);
+            color: #fff;
+            border-color: var(--primary-color);
+        }
+
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+        }
+
+        .progress-bar {
+            background-color: var(--primary-color);
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #666;
+            margin: 0;
+        }
+
+        .badge-danger, .bg-danger, .text-danger {
+            background-color: #dc3545 !important;
+            color: #fff !important;
+        }
+        .badge-warning, .bg-warning, .text-warning {
+            background-color: #ffc107 !important;
+            color: #212529 !important;
+        }
+        .badge-info, .bg-info, .text-info {
+            background-color: #17a2b8 !important;
+            color: #fff !important;
+        }
+        .badge-success, .bg-success, .text-success {
+            background-color: #28a745 !important;
+            color: #fff !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="couple-sidebar">
+        <div class="text-center mb-4">
+            <h4 class="mb-0">Dream Day</h4>
+            <small class="text-muted">Wedding Planner</small>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Dashboard" ? "active" : "")" asp-controller="Couple" asp-action="Dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Checklist" ? "active" : "")" asp-controller="Couple" asp-action="Checklist">
+                <i class="fas fa-tasks"></i> Checklist
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "GuestList" ? "active" : "")" asp-controller="Couple" asp-action="GuestList">
+                <i class="fas fa-users"></i> Guest List
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Budget" ? "active" : "")" asp-controller="Couple" asp-action="Budget">
+                <i class="fas fa-wallet"></i> Budget
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Timeline" ? "active" : "")" asp-controller="Couple" asp-action="Timeline">
+                <i class="fas fa-calendar-alt"></i> Timeline
+            </a>
+            <a class="nav-link" asp-controller="Catalog" asp-action="Index">
+                <i class="fas fa-store"></i> Vendor Catalog
+            </a>
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"].ToString() == "Profile" ? "active" : "")" asp-controller="Couple" asp-action="Profile">
+                <i class="fas fa-user-edit"></i> Profile
+            </a>
+        </nav>
+    </div>
+
+    <div class="couple-header">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <h5 class="mb-0">@ViewData["Title"]</h5>
+            <div class="d-flex align-items-center">
+                <span class="me-3">@User.Identity?.Name</span>
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="couple-content">
+        @RenderBody()
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html> 

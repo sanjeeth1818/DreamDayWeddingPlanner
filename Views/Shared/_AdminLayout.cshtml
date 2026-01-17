@@ -1,0 +1,66 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+    <style>
+        body { background: #f8fafd; }
+        .admin-sidebar {
+            width: 220px;
+            background: #222e3c;
+            color: #fff;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            padding: 30px 0 0 0;
+            z-index: 1000;
+        }
+        .admin-sidebar h3 { color: #fff; text-align: center; margin-bottom: 2rem; }
+        .admin-sidebar ul { list-style: none; padding: 0; }
+        .admin-sidebar ul li { margin: 20px 0; }
+        .admin-sidebar ul li a {
+            color: #fff;
+            text-decoration: none;
+            padding: 10px 30px;
+            display: block;
+            border-left: 4px solid transparent;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .admin-sidebar ul li a.active, .admin-sidebar ul li a:hover {
+            background: #1a2230;
+            border-left: 4px solid #007bff;
+        }
+        .admin-content {
+            margin-left: 220px;
+            padding: 40px 30px 30px 30px;
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div class="admin-sidebar">
+        <h3>Admin Panel</h3>
+        <ul>
+            <li><a asp-controller="Admin" asp-action="Index" class="@(ViewContext.RouteData.Values["action"].ToString() == "Index" ? "active" : "")"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+            <li><a asp-controller="Admin" asp-action="ManageUsers" class="@(ViewContext.RouteData.Values["action"].ToString() == "ManageUsers" ? "active" : "")"><i class="bi bi-people me-2"></i> Manage Users</a></li>
+            <li><a asp-controller="Admin" asp-action="Reports" class="@(ViewContext.RouteData.Values["action"].ToString() == "Reports" ? "active" : "")"><i class="bi bi-bar-chart me-2"></i> Reports</a></li>
+            <li><a asp-controller="Admin" asp-action="Profile" class="@(ViewContext.RouteData.Values["action"].ToString() == "Profile" ? "active" : "")"><i class="bi bi-person-circle me-2"></i> Profile</a></li>
+            <li>
+                <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="nav-link btn btn-link text-start w-100" style="color: #fff; text-decoration: none; padding: 10px 30px; border: none; background: none;">
+                        <i class="bi bi-box-arrow-right me-2"></i> Logout
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
+    <div class="admin-content">
+        @RenderBody()
+    </div>
+    @RenderSection("Scripts", required: false)
+</body>
+</html> 

@@ -1,0 +1,160 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Manage Users";
+    Layout = "_AdminLayout";
+}
+<style>
+    body, .main-content {
+        background: #f7f9fc !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .section-card {
+        border-radius: 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        background: linear-gradient(145deg, #ffffff, #f1f5f9);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .header-section {
+        display: flex;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    .header-icon {
+        font-size: 2.5rem;
+        color: #3b82f6;
+        background: #e0f2fe;
+        border-radius: 50%;
+        padding: 0.8rem;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        transition: background 0.3s ease;
+    }
+    .header-section:hover .header-icon {
+        background: #bfdbfe;
+    }
+    .header-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin: 0;
+    }
+    .table-responsive {
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+    .table {
+        margin-bottom: 0;
+        background: #ffffff;
+    }
+    .table thead th {
+        font-weight: 600;
+        color: #1e3a8a;
+        background: #f1f5f9;
+        border-bottom: 2px solid #e2e8f0;
+        padding: 1.25rem;
+    }
+    .table tbody tr {
+        transition: background 0.3s ease, transform 0.2s ease;
+    }
+    .table tbody tr:hover {
+        background: #f8fafc;
+        transform: translateY(-2px);
+    }
+    .table td {
+        padding: 1.25rem;
+        color: #334155;
+        vertical-align: middle;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .btn-sm {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        transition: all 0.3s ease;
+    }
+    .btn-warning {
+        background: #f59e0b;
+        border-color: #f59e0b;
+        color: #ffffff;
+    }
+    .btn-warning:hover {
+        background: #d97706;
+        border-color: #d97706;
+        transform: translateY(-2px);
+    }
+    .btn-success {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #ffffff;
+    }
+    .btn-success:hover {
+        background: #16a34a;
+        border-color: #16a34a;
+        transform: translateY(-2px);
+    }
+    .btn i {
+        margin-right: 0.5rem;
+    }
+</style>
+<div class="container-fluid main-content py-5">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="section-card">
+        <div class="header-section">
+            <span class="header-icon"><i class="bi bi-person-gear"></i></span>
+            <h2 class="header-title">Manage Users</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr>
+                            <td>@user.Email</td>
+                            <td>@user.Name</td>
+                            <td>@user.Role</td>
+                            <td>@(user.LockoutEnd == null || user.LockoutEnd <= DateTime.Now ? "Active" : "Inactive")</td>
+                            <td>
+                                @if (user.LockoutEnd == null || user.LockoutEnd <= DateTime.Now)
+                                {
+                                    <form asp-action="DeactivateUser" method="post" style="display:inline">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-sm btn-warning"><i class="bi bi-person-x"></i> Deactivate</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="ActivateUser" method="post" style="display:inline">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-person-check"></i> Activate</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

@@ -1,0 +1,64 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.WeddingViewModel
+@{
+    ViewData["Title"] = "Create Wedding";
+    Layout = "_CoupleLayout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="card-title mb-0">Create Your Wedding</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateWedding" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="CoupleId" />
+                    <input type="hidden" asp-for="CoupleName" />
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label">Wedding Title</label>
+                        <input asp-for="Title" class="form-control" placeholder="e.g., Sarah & John's Wedding" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Date" class="form-label">Wedding Date</label>
+                        <input asp-for="Date" class="form-control" type="date"
+                               value="@(Model.Date == DateTime.MinValue ? DateTime.Today.ToString("yyyy-MM-dd") : Model.Date.ToString("yyyy-MM-dd"))" />
+                        <span asp-validation-for="Date" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Venue" class="form-label">Venue</label>
+                        <input asp-for="Venue" class="form-control" placeholder="e.g., Grand Ballroom, Colombo" />
+                        <span asp-validation-for="Venue" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Budget" class="form-label">Total Budget (LKR)</label>
+                        <input asp-for="Budget" class="form-control" type="number" step="0.01" />
+                        <span asp-validation-for="Budget" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="GuestCount" class="form-label">Expected Guest Count</label>
+                        <input asp-for="GuestCount" class="form-control" type="number" />
+                        <span asp-validation-for="GuestCount" class="text-danger"></span>
+                    </div>
+
+                    <div class="text-end">
+                        <a asp-action="Dashboard" class="btn btn-light me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Create Wedding
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

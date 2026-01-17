@@ -1,0 +1,74 @@
+@{
+    var isCouple = User.IsInRole("Couple");
+    Layout = isCouple ? "_CoupleLayout" : "_Layout";
+}
+@model IEnumerable<DreamDayWeddingPlanner.Models.Service>
+@{
+    ViewData["Title"] = "Vendor Catalog";
+}
+<div class="container mt-5">
+    <h2>Vendor Catalog</h2>
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <select id="serviceTypeFilter" class="form-select">
+                <option value="">All Types</option>
+                <option value="Hall">Hall</option>
+                <option value="Catering">Catering</option>
+                <option value="Photographer">Photographer</option>
+                <option value="Decorator">Decorator</option>
+                <option value="Music">Music</option>
+                <!-- Add more types as needed -->
+            </select>
+        </div>
+    </div>
+    <div class="row" id="serviceCards">
+        @foreach (var service in Model)
+        {
+            <div class="col-md-4 mb-4 service-card" data-type="@service.Type">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@service.Name</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">@service.Type</h6>
+                        <p class="card-text">
+                            <strong>Price:</strong> LKR @service.Price.ToString("N2")<br />
+                            <strong>Available:</strong> @(service.IsAvailable ? "Yes" : "No")<br />
+                            @if (service.Vendor != null) {
+                                <strong>Vendor:</strong> @service.Vendor.Name<br />
+                                <strong>Email:</strong> @service.Vendor.Email<br />
+                            }
+                        </p>
+                        <strong>Attributes:</strong>
+                        @if (service.ServiceAttributes != null && service.ServiceAttributes.Any())
+                        {
+                            <ul>
+                                @foreach (var attr in service.ServiceAttributes)
+                                {
+                                    <li><strong>@attr.Name:</strong> @attr.Value</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <span>No attributes</span>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+<script>
+    document.getElementById('serviceTypeFilter').addEventListener('change', function() {
+        var selected = this.value;
+        var cards = document.querySelectorAll('.service-card');
+        cards.forEach(function(card) {
+            if (!selected || card.getAttribute('data-type') === selected) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+</script>
+} 

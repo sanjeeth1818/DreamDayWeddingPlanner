@@ -1,0 +1,308 @@
+@using Newtonsoft.Json
+@model DreamDayWeddingPlanner.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+}
+<style>
+    body, .main-content {
+        background: #f7f9fc !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .dashboard-header {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    .summary-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        justify-content: center;
+        margin-bottom: 2.5rem;
+    }
+    .summary-card {
+        flex: 1 1 140px;
+        max-width: 180px;
+        min-width: 140px;
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        padding: 1.1rem 0.5rem 1rem 0.5rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    .summary-card:hover {
+        box-shadow: 0 6px 18px rgba(59,130,246,0.13);
+        transform: translateY(-3px);
+    }
+    .summary-icon {
+        font-size: 1.7rem;
+        color: #3b82f6;
+        background: #e0f2fe;
+        border-radius: 50%;
+        padding: 0.6rem;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+    }
+    .summary-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e3a8a;
+        margin-bottom: 0.2rem;
+        line-height: 1;
+    }
+    .summary-label {
+        color: #64748b;
+        font-size: 0.98rem;
+        font-weight: 500;
+        margin-bottom: 0;
+        line-height: 1.1;
+    }
+    @@media (max-width: 900px) {
+        .summary-row { gap: 1rem; }
+        .summary-card { max-width: 48%; min-width: 120px; margin-bottom: 1rem; }
+    }
+    @@media (max-width: 600px) {
+        .summary-row { flex-wrap: wrap; gap: 0.7rem; }
+        .summary-card { max-width: 100%; min-width: 100px; }
+    }
+    .section-card {
+        border-radius: 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        background: #ffffff;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .card-header {
+        background: transparent;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1.25rem 2rem;
+    }
+    .card-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #1e3a8a;
+        margin: 0;
+    }
+    .quick-action-card {
+        border-radius: 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        background: linear-gradient(145deg, #ffffff, #f1f5f9);
+        padding: 1.5rem;
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+    }
+    .quick-action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+    .quick-action-icon {
+        font-size: 2.25rem;
+        color: #3b82f6;
+        margin-bottom: 0.75rem;
+    }
+    .quick-action-text {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #1e3a8a;
+    }
+    .sidebar {
+        background: #ffffff !important;
+        border-right: 1px solid #e2e8f0;
+        padding-top: 1rem;
+    }
+    .sidebar .nav-link {
+        color: #334155;
+        font-weight: 500;
+        border-radius: 0.75rem;
+        margin: 0.5rem 1rem;
+        padding: 0.75rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+    .sidebar .nav-link.active, .sidebar .nav-link:hover {
+        background: #dbeafe;
+        color: #3b82f6;
+    }
+    .sidebar .nav-link .bi {
+        font-size: 1.3rem;
+    }
+</style>
+<div class="container-fluid main-content py-5">
+    <div class="dashboard-header">Admin Dashboard</div>
+    <div class="summary-row">
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-people"></i></div>
+            <div class="summary-value">@Model.Users.Count</div>
+            <div class="summary-label">Users</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-shop"></i></div>
+            <div class="summary-value">@Model.Vendors.Count</div>
+            <div class="summary-label">Vendors</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-heart"></i></div>
+            <div class="summary-value">@Model.Couples.Count</div>
+            <div class="summary-label">Couples</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-person-badge"></i></div>
+            <div class="summary-value">@Model.Planners.Count</div>
+            <div class="summary-label">Planners</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-briefcase"></i></div>
+            <div class="summary-value">@Model.Services.Count</div>
+            <div class="summary-label">Services</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-icon"><i class="bi bi-person-check"></i></div>
+            <div class="summary-value">@Model.ActiveUsers</div>
+            <div class="summary-label">Active</div>
+        </div>
+    </div>
+
+
+        <div class="col-md-6 col-lg-4">
+            <div class="section-card">
+                <div class="card-header">
+                    <h5 class="card-title">User Signups by Role</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="signupRoleChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 col-lg-4">
+            <div class="section-card">
+                <div class="card-header">
+                    <h5 class="card-title">Vendor Activity</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="vendorActivityChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="section-card">
+                <div class="card-header">
+                    <h5 class="card-title">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <a href="/Admin/ManageUsers" class="quick-action-card">
+                                <i class="quick-action-icon bi bi-person-gear"></i>
+                                <div class="quick-action-text">Manage Users</div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/Admin/Reports" class="quick-action-card">
+                                <i class="quick-action-icon bi bi-file-earmark-bar-graph"></i>
+                                <div class="quick-action-text">Reports</div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/Admin/GenerateReport" class="quick-action-card">
+                                <i class="quick-action-icon bi bi-download"></i>
+                                <div class="quick-action-text">Download Report</div>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/Admin/GenerateVendorReport" class="quick-action-card">
+                                <i class="quick-action-icon bi bi-shop"></i>
+                                <div class="quick-action-text">Vendor Report</div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+
+        // User Signups by Role
+        var ctxRole = document.getElementById('signupRoleChart').getContext('2d');
+        var signupRoleChart = new Chart(ctxRole, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(JsonConvert.SerializeObject(Model.SignupRoleChartLabels)),
+                datasets: [
+                    {
+                        label: 'Couple',
+                        data: @Html.Raw(JsonConvert.SerializeObject(Model.SignupRoleChartCouple)),
+                        backgroundColor: 'rgba(34, 197, 94, 0.6)'
+                    },
+                    {
+                        label: 'Planner',
+                        data: @Html.Raw(JsonConvert.SerializeObject(Model.SignupRoleChartPlanner)),
+                        backgroundColor: 'rgba(249, 115, 22, 0.6)'
+                    },
+                    {
+                        label: 'Vendor',
+                        data: @Html.Raw(JsonConvert.SerializeObject(Model.SignupRoleChartVendor)),
+                        backgroundColor: 'rgba(239, 68, 68, 0.6)'
+                    },
+                    {
+                        label: 'Admin',
+                        data: @Html.Raw(JsonConvert.SerializeObject(Model.SignupRoleChartAdmin)),
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+        // Vendor Activity
+        var ctxVendor = document.getElementById('vendorActivityChart').getContext('2d');
+        var vendorActivityChart = new Chart(ctxVendor, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(JsonConvert.SerializeObject(Model.VendorActivityLabels)),
+                datasets: [{
+                    label: 'Number of Services',
+                    data: @Html.Raw(JsonConvert.SerializeObject(Model.VendorActivityCounts)),
+                    backgroundColor: 'rgba(168, 85, 247, 0.6)'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+}

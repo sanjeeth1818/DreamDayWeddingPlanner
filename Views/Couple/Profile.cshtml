@@ -1,0 +1,116 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.CoupleProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = "_CoupleLayout";
+}
+<style>
+    .profile-card {
+        max-width: 500px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        padding: 2rem 2.5rem 2rem 2.5rem;
+    }
+    .profile-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .profile-header i {
+        font-size: 2.2rem;
+        color: #007bff;
+        margin-right: 1rem;
+    }
+    .profile-header h4 {
+        margin: 0;
+        font-weight: 600;
+    }
+    .input-group-text {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 0 0.5rem 0.5rem 0;
+        cursor: pointer;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        padding: 0.6rem 1.5rem;
+        font-size: 1rem;
+        transition: background 0.3s, border-color 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover {
+        background: #339cff;
+        border-color: #339cff;
+        transform: translateY(-2px);
+    }
+    .alert {
+        border-radius: 0.5rem;
+        margin-bottom: 1rem;
+    }
+</style>
+<div class="profile-card mt-5">
+    <div class="profile-header mb-4">
+        <i class="fas fa-user-edit"></i>
+        <h4>Edit Profile</h4>
+    </div>
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    <form asp-action="Profile" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Name</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <hr />
+        <div class="mb-3">
+            <label asp-for="CurrentPassword" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="CurrentPassword" class="form-control" type="password" id="CurrentPassword" />
+                <span class="input-group-text" onclick="togglePassword('CurrentPassword', this)"><i class="fa fa-eye"></i></span>
+            </div>
+            <span asp-validation-for="CurrentPassword" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="NewPassword" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="NewPassword" class="form-control" type="password" id="NewPassword" />
+                <span class="input-group-text" onclick="togglePassword('NewPassword', this)"><i class="fa fa-eye"></i></span>
+            </div>
+            <span asp-validation-for="NewPassword" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <div class="input-group">
+                <input asp-for="ConfirmPassword" class="form-control" type="password" id="ConfirmPassword" />
+                <span class="input-group-text" onclick="togglePassword('ConfirmPassword', this)"><i class="fa fa-eye"></i></span>
+            </div>
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Save Changes</button>
+    </form>
+</div>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+<script>
+    function togglePassword(fieldId, el) {
+        const input = document.getElementById(fieldId);
+        const icon = el.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

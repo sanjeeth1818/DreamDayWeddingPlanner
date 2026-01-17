@@ -1,0 +1,192 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.CoupleDashboardViewModel
+@{
+    ViewData["Title"] = "Wedding Dashboard";
+    Layout = "_CoupleLayout";
+}
+
+@if (Model.Wedding == null)
+{
+    <div class="text-center py-5">
+        <h2 class="mb-4">Welcome to Your Wedding Planning Journey!</h2>
+        <p class="lead mb-4">Let's start by creating your wedding profile.</p>
+        <a asp-action="CreateWedding" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus-circle me-2"></i>Create Wedding
+        </a>
+    </div>
+}
+else
+{
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title">@Model.Wedding.Title</h3>
+                    <p class="text-muted">
+                        <i class="fas fa-calendar-alt me-2"></i>@Model.Wedding.Date.ToString("MMMM dd, yyyy")
+                        <span class="mx-3">|</span>
+                        <i class="fas fa-map-marker-alt me-2"></i>@Model.Wedding.Venue
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-wallet"></i>
+                <h3>LKR @Model.TotalBudget.ToString("N0")</h3>
+                <p>Total Budget</p>
+                <div class="progress mt-2">
+                    <div class="progress-bar" role="progressbar" 
+                         style="width: @((Model.SpentAmount / Model.TotalBudget * 100).ToString("0"))%">
+                    </div>
+                </div>
+                <small class="text-muted mt-2 d-block">
+                    LKR @Model.SpentAmount.ToString("N0") spent
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-tasks"></i>
+                <h3>@Model.RemainingTasks</h3>
+                <p>Remaining Tasks</p>
+                <a asp-action="Checklist" class="btn btn-link p-0 mt-2">View Checklist</a>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>@Model.TotalGuests</h3>
+                <p>Total Guests</p>
+                <small class="text-muted mt-2 d-block">
+                    @Model.ConfirmedGuests confirmed
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-calendar-check"></i>
+                <h3>@Model.Wedding.Date.ToString("MMM dd")</h3>
+                <p>Wedding Date</p>
+                <small class="text-muted mt-2 d-block">
+                    @((Model.Wedding.Date - DateTime.Now).Days) days to go
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Upcoming Tasks</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Wedding.Checklists.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var task in Model.Wedding.Checklists.Where(c => !c.IsCompleted).OrderBy(c => c.DueDate).Take(5))
+                            {
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">@task.Title</h6>
+                                            <small class="text-muted">
+                                                Due: @task.DueDate.ToString("MMM dd, yyyy")
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-@(task.Priority.ToLower() == "high" ? "danger" : task.Priority.ToLower() == "medium" ? "warning" : "info")">
+                                            @task.Priority
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <a asp-action="Checklist" class="btn btn-link p-0 mt-2">View All Tasks</a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No upcoming tasks</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Recent Guests</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Wedding.GuestLists.Any())
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var guest in Model.Wedding.GuestLists.OrderByDescending(g => g.IsConfirmed).Take(5))
+                            {
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">@guest.Name</h6>
+                                            <small class="text-muted">@guest.Email</small>
+                                        </div>
+                                        <span class="badge bg-@(guest.IsConfirmed ? "success" : "secondary")">
+                                            @(guest.IsConfirmed ? "Confirmed" : "Pending")
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <a asp-action="GuestList" class="btn btn-link p-0 mt-2">View All Guests</a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No guests added yet</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a asp-action="Checklist" class="btn btn-light w-100 mb-3">
+                                <i class="fas fa-tasks mb-2"></i>
+                                <br>Manage Tasks
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a asp-action="GuestList" class="btn btn-light w-100 mb-3">
+                                <i class="fas fa-users mb-2"></i>
+                                <br>Manage Guests
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a asp-action="Budget" class="btn btn-light w-100 mb-3">
+                                <i class="fas fa-wallet mb-2"></i>
+                                <br>Track Budget
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a asp-controller="Catalog" asp-action="Index" class="btn btn-light w-100 mb-3">
+                                <i class="fas fa-store mb-2"></i>
+                                <br>Browse Vendors
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+} 

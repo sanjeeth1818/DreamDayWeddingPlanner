@@ -1,0 +1,54 @@
+@model IEnumerable<DreamDayWeddingPlanner.Models.Service>
+@{
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+    ViewData["Title"] = "My Services";
+}
+<div class="container mt-5">
+    <h2>My Services</h2>
+    <a class="btn btn-success mb-3" asp-action="AddService">Add New Service</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Price</th>
+                <th>Available</th>
+                <th>Attributes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var service in Model)
+            {
+                <tr>
+                    <td>@service.Name</td>
+                    <td>@service.Type</td>
+                    <td>@($"LKR {service.Price:N2}")</td>
+                    <td>@(service.IsAvailable ? "Yes" : "No")</td>
+                    <td>
+                        @if (service.ServiceAttributes != null && service.ServiceAttributes.Any())
+                        {
+                            <ul>
+                                @foreach (var attr in service.ServiceAttributes)
+                                {
+                                    <li><strong>@attr.Name:</strong> @attr.Value</li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <span>No attributes</span>
+                        }
+                    </td>
+                    <td>
+                        <a class="btn btn-primary btn-sm" asp-action="EditService" asp-route-id="@service.Id">Edit</a>
+                        <form asp-action="DeleteService" asp-route-id="@service.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <a asp-action="Dashboard" class="btn btn-secondary">Back to Dashboard</a>
+</div> 

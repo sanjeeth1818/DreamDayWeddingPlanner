@@ -1,0 +1,77 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.ServiceViewModel
+@{
+    Layout = "~/Views/Shared/_VendorLayout.cshtml";
+    ViewData["Title"] = "Edit Service";
+}
+<div class="container mt-5">
+    <h2>Edit Service</h2>
+    <form asp-action="EditService" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="form-group mb-3">
+            <label asp-for="Name" class="control-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Type" class="control-label"></label>
+            <input asp-for="Type" class="form-control" />
+            <span asp-validation-for="Type" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="Price" class="control-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label asp-for="IsAvailable" class="control-label"></label>
+            <input asp-for="IsAvailable" class="form-check-input" />
+            <span asp-validation-for="IsAvailable" class="text-danger"></span>
+        </div>
+        <div class="form-group mb-3">
+            <label>Service Attributes</label>
+            <div id="attributes-list">
+                @if (Model.Attributes != null)
+                {
+                    for (int i = 0; i < Model.Attributes.Count; i++)
+                    {
+                        <div class="row attribute-row mb-2">
+                            <div class="col">
+                                <input name="Attributes[@i].Name" class="form-control" placeholder="Attribute Name" value="@Model.Attributes[i].Name" />
+                            </div>
+                            <div class="col">
+                                <input name="Attributes[@i].Value" class="form-control" placeholder="Attribute Value" value="@Model.Attributes[i].Value" />
+                            </div>
+                            <div class="col-auto">
+                                <button type="button" class="btn btn-danger" onclick="this.parentElement.parentElement.remove()">Remove</button>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+            <button type="button" class="btn btn-outline-secondary mt-2" onclick="addAttribute()">Add Attribute</button>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a asp-action="MyServices" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+@section Scripts {
+    <script>
+        function addAttribute(name = '', value = '') {
+            var idx = document.querySelectorAll('.attribute-row').length;
+            var html = `<div class='row attribute-row mb-2'>
+                <div class='col'>
+                    <input name='Attributes[${idx}].Name' class='form-control' placeholder='Attribute Name' value='${name}' />
+                </div>
+                <div class='col'>
+                    <input name='Attributes[${idx}].Value' class='form-control' placeholder='Attribute Value' value='${value}' />
+                </div>
+                <div class='col-auto'>
+                    <button type='button' class='btn btn-danger' onclick='this.parentElement.parentElement.remove()'>Remove</button>
+                </div>
+            </div>`;
+            document.getElementById('attributes-list').insertAdjacentHTML('beforeend', html);
+        }
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

@@ -1,0 +1,216 @@
+@model IEnumerable<DreamDayWeddingPlanner.Models.Checklist>
+@{
+    ViewData["Title"] = "Wedding Checklist";
+    Layout = "_CoupleLayout";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Wedding Checklist</h4>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+        <i class="fas fa-plus-circle me-2"></i>Add Task
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Description</th>
+                                <th>Due Date</th>
+                                <th>Priority</th>
+                                <th>Cost (LKR)</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var task in Model.OrderBy(c => c.DueDate))
+                            {
+                                <tr>
+                                    <td>@task.Title</td>
+                                    <td>@task.Description</td>
+                                    <td>@task.DueDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <span class="badge bg-@(task.Priority.ToLower() == "high" ? "danger" : task.Priority.ToLower() == "medium" ? "warning" : "info")">
+                                            @task.Priority
+                                        </span>
+                                    </td>
+                                    <td>@task.Cost.ToString("N0")</td>
+                                    <td>
+                                        <form asp-action="ToggleChecklistItem" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@task.Id" />
+                                            <button type="submit" class="btn btn-sm @(task.IsCompleted ? "btn-success" : "btn-outline-secondary")">
+                                                <i class="fas @(task.IsCompleted ? "fa-check-circle" : "fa-circle")"></i>
+                                                @(task.IsCompleted ? "Completed" : "Pending")
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#editTaskModal"
+                                                data-task-id="@task.Id"
+                                                data-task-title="@task.Title"
+                                                data-task-description="@task.Description"
+                                                data-task-due-date="@task.DueDate.ToString("yyyy-MM-dd")"
+                                                data-task-priority="@task.Priority"
+                                                data-task-cost="@task.Cost">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form asp-action="DeleteChecklistItem" method="post" class="d-inline delete-task-form" onsubmit="return confirm('Are you sure you want to delete this task?');">
+                                            <input type="hidden" name="id" value="@task.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger ms-1" title="Delete Task">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddChecklistItem" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="Title" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="Description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="DueDate" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select name="Priority" class="form-select" required>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cost (LKR)</label>
+                        <input type="number" name="Cost" class="form-control" step="0.01" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div class="modal fade" id="editTaskModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="EditChecklistItem" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editTaskId" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="Title" id="editTaskTitle" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="Description" id="editTaskDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" name="DueDate" id="editTaskDueDate" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select name="Priority" id="editTaskPriority" class="form-select" required>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cost (LKR)</label>
+                        <input type="number" name="Cost" id="editTaskCost" class="form-control" step="0.01" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Handle edit task modal
+        $('#editTaskModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var modal = $(this);
+            
+            modal.find('#editTaskId').val(button.data('task-id'));
+            modal.find('#editTaskTitle').val(button.data('task-title'));
+            modal.find('#editTaskDescription').val(button.data('task-description'));
+            modal.find('#editTaskDueDate').val(button.data('task-due-date'));
+            modal.find('#editTaskPriority').val(button.data('task-priority'));
+            modal.find('#editTaskCost').val(button.data('task-cost'));
+        });
+
+        // AJAX for adding a new task
+        $('form[asp-action="AddChecklistItem"]').on('submit', function (event) {
+            event.preventDefault();
+            var form = $(this);
+            $.ajax({
+                type: form.attr('method'),
+                url: form.attr('action'),
+                data: form.serialize(),
+                success: function () {
+                    // Reload the page or update the task list in the UI
+                    location.reload(); // or update the specific row in the table
+                }
+            });
+        });
+
+        // AJAX for editing a task
+        $('form[asp-action="EditChecklistItem"]').on('submit', function (event) {
+            event.preventDefault();
+            var form = $(this);
+            $.ajax({
+                type: form.attr('method'),
+                url: form.attr('action'),
+                data: form.serialize(),
+                success: function () {
+                    // Reload the page or update the task list in the UI
+                    location.reload(); // or update the specific row in the table
+                }
+            });
+        });
+    </script>
+} 

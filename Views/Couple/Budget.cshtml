@@ -1,0 +1,124 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.BudgetViewModel
+@{
+    ViewData["Title"] = "Budget Tracker";
+    Layout = "_CoupleLayout";
+}
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Budget</h5>
+                <h3 class="text-primary">LKR @Model.TotalBudget.ToString("N0")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Spent Amount</h5>
+                <h3 class="text-danger">LKR @Model.SpentAmount.ToString("N0")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Remaining Budget</h5>
+                <h3 class="text-success">LKR @Model.RemainingBudget.ToString("N0")</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Expense Breakdown</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Expense</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var expense in Model.Expenses.OrderByDescending(e => e.Date))
+                            {
+                                <tr>
+                                    <td>@expense.Title</td>
+                                    <td>
+                                        <span class="badge bg-@(expense.Category.ToLower() == "high" ? "danger" : expense.Category.ToLower() == "medium" ? "warning" : "info")">
+                                            @expense.Category
+                                        </span>
+                                    </td>
+                                    <td>@expense.Date.ToString("MMM dd, yyyy")</td>
+                                    <td>LKR @expense.Amount.ToString("N0")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Budget Progress</h5>
+            </div>
+            <div class="card-body">
+                <div class="progress mb-3" style="height: 20px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         style="width: @((Model.RemainingBudget / Model.TotalBudget * 100).ToString("0"))%">
+                        @((Model.RemainingBudget / Model.TotalBudget * 100).ToString("0"))%
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Remaining</span>
+                    <span>LKR @Model.RemainingBudget.ToString("N0")</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Spent</span>
+                    <span>LKR @Model.SpentAmount.ToString("N0")</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>Total</span>
+                    <span>LKR @Model.TotalBudget.ToString("N0")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">Budget Tips</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Set aside 10% for unexpected expenses
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Prioritize must-have items first
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Track all expenses in real-time
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Review budget regularly
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div> 

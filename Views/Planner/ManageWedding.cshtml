@@ -1,0 +1,604 @@
+@model DreamDayWeddingPlanner.Models.ViewModels.PlannerWeddingManagementViewModel
+@{
+    ViewData["Title"] = "Manage Wedding";
+    Layout = "_PlannerLayout";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="/Planner/Dashboard" class="btn btn-secondary me-3"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+                    <h2 class="d-inline">@Model.Wedding.Title</h2>
+                </div>
+                <div>
+                    <span class="badge bg-primary">@Model.Wedding.Status</span>
+                    <span class="ms-2">@Model.Wedding.WeddingDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Wedding Details -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Wedding Details</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Venue</dt>
+                        <dd class="col-sm-8">@Model.Wedding.Venue</dd>
+
+                        <dt class="col-sm-4">Budget</dt>
+                        <dd class="col-sm-8">LKR @Model.Wedding.Budget.ToString("N0")</dd>
+
+                        <dt class="col-sm-4">Guests</dt>
+                        <dd class="col-sm-8">@Model.Wedding.GuestCount</dd>
+
+                        <dt class="col-sm-4">Couple</dt>
+                        <dd class="col-sm-8">@Model.Wedding.CoupleName</dd>
+
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8">@Model.Wedding.CoupleEmail</dd>
+
+                        <dt class="col-sm-4">Phone</dt>
+                        <dd class="col-sm-8">@Model.Wedding.CouplePhone</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Budget Tracking Card -->
+            @{
+                var totalChecklistCosts = Model.Checklists.Sum(c => c.Cost);
+                var remainingBudget = Model.Wedding.Budget - totalChecklistCosts;
+            }
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Budget Tracking</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Total Budget</dt>
+                        <dd class="col-sm-7 d-flex align-items-center">
+                            <span id="budgetValue">LKR @Model.Wedding.Budget.ToString("N0")</span>
+                            <button type="button" class="btn btn-link btn-sm ms-2 p-0" id="editBudgetBtn" onclick="showBudgetEdit()" title="Edit Budget">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form id="budgetEditForm" asp-action="UpdateBudget" method="post" class="d-none ms-2" style="display:inline-flex; align-items:center;">
+                                <input type="hidden" name="weddingId" value="@Model.Wedding.Id" />
+                                <input type="number" name="newBudget" class="form-control form-control-sm" style="width:120px;" min="0" required />
+                                <button type="submit" class="btn btn-primary btn-sm ms-1">Save</button>
+                                <button type="button" class="btn btn-secondary btn-sm ms-1" onclick="hideBudgetEdit()">Cancel</button>
+                            </form>
+                        </dd>
+                        <dt class="col-sm-5">Allocated (Checklist)</dt>
+                        <dd class="col-sm-7">LKR @totalChecklistCosts.ToString("N0")</dd>
+                        <dt class="col-sm-5">Remaining</dt>
+                        <dd class="col-sm-7 @(remainingBudget < 0 ? "text-danger fw-bold" : "")">LKR @remainingBudget.ToString("N0")</dd>
+                    </dl>
+                    @if (remainingBudget < 0)
+                    {
+                        <div class="alert alert-danger mt-3 mb-0">
+                            <strong>Warning:</strong> Allocated checklist costs exceed the wedding budget!
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Checklists -->
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Checklist</h5>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addChecklistModal">
+                        <i class="fas fa-plus"></i> Add Item
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Task</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                    <th>Cost</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Checklists)
+                                {
+                                    <tr>
+                                        <td>@item.Title</td>
+                                        <td>@item.DueDate.ToString("MMM dd, yyyy")</td>
+                                        <td>
+                                            <span class="badge bg-@(item.Priority.ToLower() == "high" ? "danger" : item.Priority.ToLower() == "medium" ? "warning" : "info")">
+                                                @item.Priority
+                                            </span>
+                                        </td>
+                                        <td>LKR @item.Cost.ToString("N0")</td>
+                                        <td>
+                                            <span class="badge bg-@(item.IsCompleted ? "success" : "secondary")">
+                                                @(item.IsCompleted ? "Completed" : "Pending")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="openEditChecklistModal(@item.Id, '@item.Title', '@item.Description', '@item.DueDate.ToString("yyyy-MM-dd")', '@item.Priority', @item.Cost)"><i class="fas fa-edit"></i></a>
+                                            <a href="/Planner/DeleteChecklist/@item.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this checklist item?');">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guest List -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Guest List</h5>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addGuestModal">
+                        <i class="fas fa-plus"></i> Add Guest
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Guests</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var guest in Model.GuestLists)
+                                {
+                                    <tr>
+                                        <td>@guest.Name</td>
+                                        <td>@guest.Email</td>
+                                        <td>@guest.PhoneNumber</td>
+                                        <td>@guest.NumberOfGuests</td>
+                                        <td>
+                                            <span class="badge bg-@(guest.IsConfirmed ? "success" : "warning")">
+                                                @(guest.IsConfirmed ? "Confirmed" : "Pending")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="openEditGuestModal(@guest.Id, '@guest.Name', '@guest.Email', '@guest.PhoneNumber', @guest.NumberOfGuests, '@guest.MealPreference', '@guest.IsConfirmed')"><i class="fas fa-edit"></i></a>
+                                            <a href="/Planner/DeleteGuest/@guest.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this guest?');">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Timeline</h5>
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTimelineModal">
+                        <i class="fas fa-plus"></i> Add Event
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        @foreach (var evt in Model.TimelineEvents.OrderBy(e => e.DateTime))
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-badge bg-@(evt.Priority.ToLower() == "high" ? "danger" : evt.Priority.ToLower() == "medium" ? "warning" : "info")">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <div class="timeline-panel">
+                                    <div class="timeline-heading">
+                                        <h5 class="timeline-title">@evt.Title</h5>
+                                        <p class="text-muted">
+                                            <i class="fas fa-clock me-2"></i>@evt.DateTime.ToString("MMM dd, yyyy h:mm tt")
+                                        </p>
+                                    </div>
+                                    <div class="timeline-body">
+                                        <p>@evt.Description</p>
+                                        <div class="d-flex justify-content-end">
+                                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="openEditTimelineModal(@evt.Id, '@evt.Title', '@evt.Description', '@evt.DateTime.ToString("yyyy-MM-ddTHH:mm")', '@evt.Priority')"><i class="fas fa-edit"></i></a>
+                                            <a href="/Planner/DeleteTimelineEvent/@evt.Id" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this event?');">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Checklist Modal -->
+<div class="modal fade" id="addChecklistModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Checklist Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddChecklistItem" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="Description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-control" name="DueDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" name="Priority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cost</label>
+                        <input type="number" class="form-control" name="Cost" step="0.01">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Guest Modal -->
+<div class="modal fade" id="addGuestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Guest</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddGuest" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="Name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="Email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" name="PhoneNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Number of Guests</label>
+                        <input type="number" class="form-control" name="NumberOfGuests" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Meal Preference</label>
+                        <select class="form-select" name="MealPreference">
+                            <option value="Regular">Regular</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Vegan">Vegan</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="IsConfirmed" value="true">
+                            <label class="form-check-label">Confirmed</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Guest</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Add Timeline Modal -->
+<div class="modal fade" id="addTimelineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Timeline Event</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="AddTimelineEvent" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="Title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="Description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date & Time</label>
+                        <input type="datetime-local" class="form-control" name="DateTime" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" name="Priority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Checklist Edit Modal -->
+<div class="modal fade" id="editChecklistModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Checklist Item</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editChecklistForm" asp-action="UpdateChecklistItem" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editChecklistId" />
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="Title" id="editChecklistTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="Description" id="editChecklistDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="date" class="form-control" name="DueDate" id="editChecklistDueDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" name="Priority" id="editChecklistPriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cost</label>
+                        <input type="number" class="form-control" name="Cost" id="editChecklistCost" step="0.01">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Guest Edit Modal -->
+<div class="modal fade" id="editGuestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Guest</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editGuestForm" asp-action="UpdateGuest" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editGuestId" />
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Name</label>
+                        <input type="text" class="form-control" name="Name" id="editGuestName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="Email" id="editGuestEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="tel" class="form-control" name="PhoneNumber" id="editGuestPhoneNumber">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Number of Guests</label>
+                        <input type="number" class="form-control" name="NumberOfGuests" id="editGuestNumberOfGuests" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Meal Preference</label>
+                        <select class="form-select" name="MealPreference" id="editGuestMealPreference">
+                            <option value="Regular">Regular</option>
+                            <option value="Vegetarian">Vegetarian</option>
+                            <option value="Vegan">Vegan</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" name="IsConfirmed" id="editGuestIsConfirmed" value="true">
+                            <label class="form-check-label">Confirmed</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Guest</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline Edit Modal -->
+<div class="modal fade" id="editTimelineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Timeline Event</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editTimelineForm" asp-action="UpdateTimelineEvent" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editTimelineId" />
+                    <input type="hidden" name="PlannerWeddingId" value="@Model.Wedding.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" name="Title" id="editTimelineTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="Description" id="editTimelineDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date & Time</label>
+                        <input type="datetime-local" class="form-control" name="DateTime" id="editTimelineDateTime" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select class="form-select" name="Priority" id="editTimelinePriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Event</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" id="budgetSuccessMsg">@TempData["SuccessMessage"]</div>
+}
+
+<script>
+// Checklist Edit
+function openEditChecklistModal(id, title, description, dueDate, priority, cost) {
+    document.getElementById('editChecklistId').value = id;
+    document.getElementById('editChecklistTitle').value = title;
+    document.getElementById('editChecklistDescription').value = description;
+    document.getElementById('editChecklistDueDate').value = dueDate;
+    document.getElementById('editChecklistPriority').value = priority;
+    document.getElementById('editChecklistCost').value = cost;
+    var modal = new bootstrap.Modal(document.getElementById('editChecklistModal'));
+    modal.show();
+}
+// Guest Edit
+function openEditGuestModal(id, name, email, phone, numberOfGuests, mealPreference, isConfirmed) {
+    document.getElementById('editGuestId').value = id;
+    document.getElementById('editGuestName').value = name;
+    document.getElementById('editGuestEmail').value = email;
+    document.getElementById('editGuestPhoneNumber').value = phone;
+    document.getElementById('editGuestNumberOfGuests').value = numberOfGuests;
+    document.getElementById('editGuestMealPreference').value = mealPreference;
+    document.getElementById('editGuestIsConfirmed').checked = isConfirmed === 'True' || isConfirmed === true;
+    var modal = new bootstrap.Modal(document.getElementById('editGuestModal'));
+    modal.show();
+}
+// Timeline Edit
+function openEditTimelineModal(id, title, description, dateTime, priority) {
+    document.getElementById('editTimelineId').value = id;
+    document.getElementById('editTimelineTitle').value = title;
+    document.getElementById('editTimelineDescription').value = description;
+    document.getElementById('editTimelineDateTime').value = dateTime;
+    document.getElementById('editTimelinePriority').value = priority;
+    var modal = new bootstrap.Modal(document.getElementById('editTimelineModal'));
+    modal.show();
+}
+function showBudgetEdit() {
+    document.getElementById('budgetValue').style.display = 'none';
+    document.getElementById('editBudgetBtn').style.display = 'none';
+    document.getElementById('budgetEditForm').classList.remove('d-none');
+}
+function hideBudgetEdit() {
+    document.getElementById('budgetValue').style.display = '';
+    document.getElementById('editBudgetBtn').style.display = '';
+    document.getElementById('budgetEditForm').classList.add('d-none');
+}
+window.onload = function() {
+    var msg = document.getElementById('budgetSuccessMsg');
+    if (msg) {
+        setTimeout(function() { msg.style.display = 'none'; }, 3000);
+    }
+};
+</script>
+
+<style>
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .timeline-badge {
+        position: absolute;
+        left: -15px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 30px;
+        color: white;
+    }
+
+    .timeline-panel {
+        position: relative;
+        margin-left: 30px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        background: white;
+    }
+
+    .timeline-title {
+        margin: 0;
+        color: #333;
+    }
+</style> 
